@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rija Naqvi – Mathematics</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{--bg:#f6f7f9;--ink:#13203a;--muted:#5a6882;--rule:#cfd6e2;--accent:#7a1f3d;--quote:#a67700;--card:#ffffff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1420;--ink:#e9edf4;--muted:#9aa8c0;--rule:#27344d;--accent:#e2a6bb;--card:#131d2e;--quote:#ffd84d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1420;--ink:#e9edf4;--muted:#9aa8c0;--rule:#27344d;--accent:#e2a6bb;--card:#131d2e;--quote:#ffd84d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "Source Serif 4",Georgia,serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 22px}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0;line-height:1.1}
+header{padding:64px 0 8px}
+h1{font-size:clamp(3rem,13vw,5.2rem);letter-spacing:-.01em}
+.sub{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:1.5rem;color:var(--quote);margin:6px 0 0}
+#plot{display:block;width:100%;height:auto;margin-top:30px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.cap{font-size:.82rem;color:var(--muted);font-style:italic;margin:8px 0 0}
+section{padding:48px 0 0}
+h2{font-size:2rem;padding-bottom:8px;border-bottom:1px solid var(--rule);margin-bottom:8px}
+blockquote{margin:0;padding:22px 0 22px 22px;border-bottom:1px solid var(--rule);border-left:3px solid var(--accent)}
+blockquote p{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.55rem;line-height:1.35;font-style:italic}
+blockquote footer{margin-top:8px;font-size:.9rem;color:var(--muted);padding:0}
+.formulas{display:grid;gap:14px;margin-top:22px}
+.f{background:var(--card);border:1px solid var(--rule);padding:16px 18px}
+.f .eq{font-size:1.35rem;overflow-x:auto;white-space:nowrap}
+.f .nm{font-size:.88rem;color:var(--muted);margin-top:4px}
+nav{display:flex;gap:22px;margin-top:22px;font-size:1rem}
+nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--accent)}
+nav a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button{font:inherit;font-size:.9rem;cursor:pointer;background:transparent;color:var(--ink);border:1px solid var(--ink);padding:4px 14px;margin-top:10px}
+button:hover{border-color:var(--accent);color:var(--accent)}
+.foot{padding:56px 0 48px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Rija Naqvi</h1>
+  <p class="sub">“There is geometry in the humming of the strings, there is music in the spacing of the spheres.”</p>
+  <p class="cap" style="margin-top:6px">Pythagoras</p>
+  <nav aria-label="Sections"><a href="#formulas">Formulas</a></nav>
+  <canvas id="plot" width="720" height="260" role="img" aria-label="A Lissajous curve on axes"></canvas>
+  <p class="cap">x = sin(3t + φ), y = sin(2t)</p>
+  <button id="redraw" type="button">Redraw curve</button>
+</header>
+
+<section id="formulas">
+  <h2>Formulas</h2>
+  <div class="formulas">
+    <div class="f"><div class="eq"><i>e</i><sup><i>iπ</i></sup> + 1 = 0</div><div class="nm">Euler’s identity</div></div>
+    <div class="f"><div class="eq">Σ<sub><i>n</i>=1</sub><sup>∞</sup> 1/<i>n</i>² = <i>π</i>²/6</div><div class="nm">The Basel problem, solved by Euler</div></div>
+    <div class="f"><div class="eq">∫<sub>−∞</sub><sup>∞</sup> <i>e</i><sup>−<i>x</i>²</sup> d<i>x</i> = √<i>π</i></div><div class="nm">The Gaussian integral</div></div>
+    <div class="f"><div class="eq">|⟨<i>u</i>, <i>v</i>⟩| ≤ ‖<i>u</i>‖ ‖<i>v</i>‖</div><div class="nm">The Cauchy–Schwarz inequality</div></div>
+  </div>
+</section>
+
+<div class="foot">© <span id="yr">2026</span> Rija Naqvi</div>
+</div>
+
+<script>
+(function(){
+  var c=document.getElementById('plot'),g=c.getContext('2d');
+  document.getElementById('yr').textContent=new Date().getFullYear();
+  function col(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+  var phi=0.6,raf;
+  function draw(p,upto){
+    var W=c.width,H=c.height;g.clearRect(0,0,W,H);
+    g.strokeStyle=col('--rule');g.lineWidth=1;g.beginPath();
+    for(var x=0;x<=W;x+=40){g.moveTo(x,0);g.lineTo(x,H)}
+    for(var y=0;y<=H;y+=40){g.moveTo(0,y);g.lineTo(W,y)}
+    g.stroke();
+    g.strokeStyle=col('--muted');g.beginPath();
+    g.moveTo(0,H/2);g.lineTo(W,H/2);g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();
+    g.strokeStyle=col('--accent');g.lineWidth=2.5;g.lineJoin='round';g.beginPath();
+    for(var i=0;i<=upto;i++){
+      var t=i/600*2*Math.PI;
+      var px=W/2+Math.sin(3*t+p)*(W/2-20),py=H/2+Math.sin(2*t)*(H/2-20);
+      i?g.lineTo(px,py):g.moveTo(px,py);
+    }
+    g.stroke();
+  }
+  function run(){
+    cancelAnimationFrame(raf);
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){draw(phi,600);return}
+    var n=0;(function step(){n+=12;draw(phi,Math.min(n,600));if(n<600)raf=requestAnimationFrame(step)})();
+  }
+  document.getElementById('redraw').addEventListener('click',function(){phi=Math.random()*Math.PI*2;run()});
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){draw(phi,600)});
+  run();
+})();
+</script>
+</body>
+</html>
